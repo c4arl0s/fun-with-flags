@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="Fun with Flags — guess which country each flag belongs to.">
+  <title>Fun with Flags — Flag Guessing Game</title>
+  <link rel="preconnect" href="https://flagcdn.com">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <a href="#main-heading" class="skip-link">Skip to main content</a>
+
+  <header class="site-header">
+    <p class="logo" aria-hidden="true">🇲🇽🇯🇵🇧🇷🇨🇦🇫🇷</p>
+    <h1>Fun with Flags</h1>
+    <nav aria-label="Primary">
+      <ul class="nav-list" role="list">
+        <li><button type="button" class="nav-btn" data-view="setup" aria-current="page">Play</button></li>
+        <li><button type="button" class="nav-btn" data-view="gallery">Flag gallery</button></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="main">
+    <!-- ───────────── Setup ───────────── -->
+    <section id="view-setup" class="view card" aria-labelledby="main-heading">
+      <h2 id="main-heading" tabindex="-1">Game settings</h2>
+      <p class="lead">Look at the flag and guess the country. Pick your style of play below.</p>
+
+      <form id="setup-form" class="setup-form" aria-labelledby="main-heading">
+        <fieldset>
+          <legend>Answer mode</legend>
+          <div class="choice-row">
+            <input type="radio" id="mode-choice" name="mode" value="choice" checked>
+            <label for="mode-choice">Multiple choice <span class="hint-text">— pick from several options</span></label>
+          </div>
+          <div class="choice-row">
+            <input type="radio" id="mode-type" name="mode" value="type">
+            <label for="mode-type">Type the answer <span class="hint-text">— no options, write the country name</span></label>
+          </div>
+        </fieldset>
+
+        <div class="field" id="options-field">
+          <label for="options-count">Number of options</label>
+          <select id="options-count" name="options">
+            <option value="2">2 options</option>
+            <option value="3">3 options</option>
+            <option value="4" selected>4 options</option>
+            <option value="6">6 options</option>
+            <option value="8">8 options</option>
+          </select>
+        </div>
+
+        <div class="choice-row" id="smart-field">
+          <input type="checkbox" id="smart" name="smart" checked>
+          <label for="smart">Tricky options <span class="hint-text">— wrong answers come from the same continent</span></label>
+        </div>
+
+        <div class="choice-row" id="suggest-field" hidden>
+          <input type="checkbox" id="suggest" name="suggest" checked>
+          <label for="suggest">Suggest country names while typing</label>
+        </div>
+
+        <div class="field">
+          <label for="region">Region</label>
+          <select id="region" name="region">
+            <option value="all" selected>Whole world</option>
+            <option value="Africa">Africa</option>
+            <option value="Americas">Americas</option>
+            <option value="Asia">Asia</option>
+            <option value="Europe">Europe</option>
+            <option value="Oceania">Oceania</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="rounds">Number of flags</label>
+          <select id="rounds" name="rounds">
+            <option value="10" selected>10 flags</option>
+            <option value="20">20 flags</option>
+            <option value="50">50 flags</option>
+            <option value="all">All flags in region</option>
+          </select>
+        </div>
+
+        <p class="db-count" id="db-count"></p>
+        <button type="submit" class="btn btn-primary btn-lg">Start game</button>
+      </form>
+    </section>
+
+    <!-- ───────────── Game ───────────── -->
+    <section id="view-game" class="view card" aria-labelledby="question-heading" hidden>
+      <div class="scorebar">
+        <p>Flag <strong id="q-number">1</strong> of <strong id="q-total">10</strong></p>
+        <p>Score <strong id="score">0</strong></p>
+        <p>Streak <strong id="streak">0</strong> <span aria-hidden="true">🔥</span></p>
+      </div>
+      <progress id="progress" max="10" value="0" aria-label="Game progress"></progress>
+
+      <figure class="flag-frame">
+        <img id="flag-img" alt="Mystery flag" width="640" height="427" fetchpriority="high" decoding="async">
+        <span id="flag-emoji" class="flag-emoji" role="img" aria-label="Mystery flag" hidden></span>
+      </figure>
+
+      <h2 id="question-heading" tabindex="-1">Which country does this flag belong to?</h2>
+
+      <!-- Multiple-choice answers -->
+      <div id="choices" class="choices" role="group" aria-labelledby="question-heading"></div>
+
+      <!-- Free-text answer -->
+      <form id="type-form" class="type-form" hidden>
+        <label for="answer-input">Country name</label>
+        <div class="type-row">
+          <input type="text" id="answer-input" name="answer" autocomplete="off" autocorrect="off"
+                 autocapitalize="words" spellcheck="false" enterkeyhint="done" aria-describedby="hint-box">
+          <button type="submit" class="btn btn-primary">Check</button>
+        </div>
+        <datalist id="country-list"></datalist>
+        <p id="hint-box" class="hint-box" hidden></p>
+      </form>
+
+      <p id="feedback" class="feedback" role="status" aria-live="polite"></p>
+
+      <div class="game-actions">
+        <button type="button" id="hint-btn" class="btn btn-ghost" hidden>Show hint</button>
+        <button type="button" id="skip-btn" class="btn btn-ghost">Skip</button>
+        <button type="button" id="next-btn" class="btn btn-primary" hidden>Next flag →</button>
+        <button type="button" id="quit-btn" class="btn btn-ghost">End game</button>
+      </div>
+      <p class="kbd-help">Tip: press <kbd>1</kbd>–<kbd>8</kbd> to choose an option and <kbd>Enter</kbd> for the next flag.</p>
+    </section>
+
+    <!-- ───────────── Results ───────────── -->
+    <section id="view-results" class="view card" aria-labelledby="results-heading" hidden>
+      <h2 id="results-heading" tabindex="-1">Results</h2>
+      <p class="big-score"><span id="final-score">0</span> / <span id="final-total">0</span></p>
+      <p id="final-message" class="lead"></p>
+      <dl class="stats">
+        <div><dt>Accuracy</dt><dd id="final-accuracy">0%</dd></div>
+        <div><dt>Best streak</dt><dd id="final-streak">0</dd></div>
+        <div><dt>Personal best</dt><dd id="final-best">—</dd></div>
+      </dl>
+      <div id="missed-wrap" hidden>
+        <h3>Flags to review</h3>
+        <ul id="missed-list" class="flag-grid small" role="list"></ul>
+      </div>
+      <div class="game-actions">
+        <button type="button" id="again-btn" class="btn btn-primary">Play again</button>
+        <button type="button" id="settings-btn" class="btn btn-ghost">Change settings</button>
+      </div>
+    </section>
+
+    <!-- ───────────── Gallery ───────────── -->
+    <section id="view-gallery" class="view card" aria-labelledby="gallery-heading" hidden>
+      <h2 id="gallery-heading" tabindex="-1">Flag gallery</h2>
+      <p class="lead">Study every flag in the database before you play.</p>
+      <search class="gallery-filters">
+        <div class="field">
+          <label for="gallery-search">Search country or capital</label>
+          <input type="search" id="gallery-search" autocomplete="off" autocorrect="off" spellcheck="false">
+        </div>
+        <div class="field">
+          <label for="gallery-region">Region</label>
+          <select id="gallery-region">
+            <option value="all">Whole world</option>
+            <option value="Africa">Africa</option>
+            <option value="Americas">Americas</option>
+            <option value="Asia">Asia</option>
+            <option value="Europe">Europe</option>
+            <option value="Oceania">Oceania</option>
+          </select>
+        </div>
+      </search>
+      <p id="gallery-count" class="db-count" role="status"></p>
+      <ul id="gallery-grid" class="flag-grid" role="list"></ul>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>Flag images by <a href="https://flagcdn.com">flagcdn.com</a>. Works offline with emoji flags as a fallback.</p>
+  </footer>
+
+  <script src="js/flags-db.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
